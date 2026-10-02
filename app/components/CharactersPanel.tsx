@@ -1,6 +1,6 @@
 'use client';
 
-import {Font} from 'opentype.js';
+import {Font} from 'lib-font';
 import {useMemo, useState} from 'react';
 
 interface Props {
@@ -22,16 +22,21 @@ export default function CharactersPanel({font, fontFaceUrl, fontStyle}: Props) {
     const [category, setCategory] = useState(0);
     const [hoveredChar, setHoveredChar] = useState<number | null>(null);
 
-    const cmap = font.tables.cmap as {
-        glyphIndexMap?: Record<string, number>;
-    };
+    const cmap = font.opentype.tables.cmap;
 
     const allCodePoints = useMemo(() => {
-        const map = cmap?.glyphIndexMap ?? {};
-        return Object.keys(map)
-            .map(Number)
-            .filter((cp) => cp > 0x0008 && map[String(cp)] !== 0)
-            .sort((a, b) => a - b);
+        const points = new Set<number>();
+        for (const record of cmap?.encodingRecords ?? []) {
+            const subtable = record?.table;
+            if (!subtable?.getSupportedCharCodes) continue;
+            const ranges = subtable.getSupportedCharCodes() as Array<{ start: number; end: number }>;
+            for (const range of ranges) {
+                for (let cp = range.start; cp <= range.end; cp++) {
+                    if (cp > 0x0008) points.add(cp);
+                }
+            }
+        }
+        return Array.from(points).sort((a, b) => a - b);
     }, [cmap]);
 
     const filtered = useMemo(() => {

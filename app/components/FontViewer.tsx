@@ -1,6 +1,6 @@
 'use client';
 
-import {parse, Font} from 'opentype.js';
+import {Font} from 'lib-font';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import FontUpload from './FontUpload';
 import AxesPanel from './AxesPanel';
@@ -18,14 +18,15 @@ export default function FontViewer() {
     const fontFaceRef = useRef<FontFace | null>(null);
     const objectUrlRef = useRef<string | null>(null);
 
-    function handleFontLoaded(buffer: ArrayBuffer, fileName: string) {
-        const parsed = parse(buffer);
+    async function handleFontLoaded(buffer: ArrayBuffer, fileName: string) {
+        const parsed = new Font('loaded-font');
+        await parsed.fromDataBuffer(buffer, fileName);
 
         setFont(parsed);
         setFontName(fileName.replace(/\.[^.]+$/, ''));
 
         // Initialize axis values to defaults
-        const fvar = (parsed.tables as Record<string, unknown>).fvar as {
+        const fvar = (parsed.opentype.tables as Record<string, unknown>).fvar as {
             axes: Array<{ tag: string; defaultValue: number }>;
         } | undefined;
 
@@ -79,12 +80,8 @@ export default function FontViewer() {
     const meta = useMemo(() => {
         if (!font) return null;
 
-        const name = font.tables.name as Record<string, Record<number, string>>;
-        const get = (id: number) => {
-            const rec = name[String(id)] ?? name[id];
-            if (!rec) return null;
-            return rec[1033] ?? rec[0] ?? Object.values(rec)[0] ?? null;
-        };
+        const name = font.opentype.tables.name;
+        const get = (id: number) => name?.get(id) ?? null;
 
         return {
             family: get(1),

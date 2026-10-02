@@ -1,6 +1,6 @@
 'use client';
 
-import {Font} from 'opentype.js';
+import {Font} from 'lib-font';
 
 interface AxisValues {
     [tag: string]: number;
@@ -28,7 +28,7 @@ const AXIS_NAMES: Record<string, string> = {
 };
 
 export default function AxesPanel({font, axisValues, onChange}: Props) {
-    const fvar = (font.tables as Record<string, unknown>).fvar as {
+    const fvar = (font.opentype.tables as Record<string, unknown>).fvar as {
         axes: Array<{ tag: string; minValue: number; maxValue: number; defaultValue: number }>;
     } | undefined;
 

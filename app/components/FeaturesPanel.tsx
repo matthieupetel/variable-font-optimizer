@@ -1,6 +1,6 @@
 'use client';
 
-import {Font} from 'opentype.js';
+import {Font} from 'lib-font';
 import {useMemo, useState} from 'react';
 
 interface Props {
@@ -70,13 +70,13 @@ export default function FeaturesPanel({font, fontStyle}: Props) {
     const [enabledFeatures, setEnabledFeatures] = useState<Set<string>>(new Set());
 
     const features = useMemo(() => {
-        const gsub = (font.tables as Record<string, unknown>).gsub as {
+        const gsub = (font.opentype.tables as Record<string, unknown>).GSUB as {
             featureList?: {
                 featureRecords?: Array<{ featureTag: string }>;
             };
         } | undefined;
 
-        const gpos = (font.tables as Record<string, unknown>).gpos as {
+        const gpos = (font.opentype.tables as Record<string, unknown>).GPOS as {
             featureList?: {
                 featureRecords?: Array<{ featureTag: string }>;
             };
